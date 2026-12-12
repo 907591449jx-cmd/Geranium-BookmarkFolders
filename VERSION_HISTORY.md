@@ -161,3 +161,33 @@
 - `releases/v1.0.9/Geranium-v1.0.9-source.zip`
 
 **构建信息**：GitHub Actions run `48959834736`（构建成功）。
+
+---
+
+## v1.0.10（2026-12-12）
+
+**问题**：部分手机上点“停止模拟”没反应（`stopLocSim` 的 clear+flush 时序不稳定，系统定位没真正停掉）。
+
+**修复**（定位核心源码全程未改）：在 ViewModel 层 `stopSpoofing()` 停止后，延迟 0.25s / 0.8s 补调用停止作为兜底；用 `stopGeneration` 代次 + session 状态检查，避免延迟补停误停掉用户重新开始的新模拟。
+
+**归档文件**：
+- `releases/v1.0.10/Geranium-v1.0.10.tipa` 2.3 MB，版本 1.0.10 build 11
+- `releases/v1.0.10/Geranium-v1.0.10-source.zip`
+
+**构建信息**：GitHub Actions run `48961335261`（构建成功）。
+
+---
+
+## v1.0.11（2026-12-12）
+
+**问题**：导出收藏时第一次点会出现 tmp 文件夹，再点一次才出 json；文件名不符合要求。
+
+**修复**（定位核心源码全程未改）：
+1. 分享方式从“临时目录文件 URL”改为 `UIActivityItemSource` 直接提供 Data + 文件名，分享面板不再暴露 tmp 文件夹，一次点击即可保存 json。
+2. 导出文件名改为 `定位记录_YYMMDD.json`，例如 `定位记录_261212.json`。
+
+**归档文件**：
+- `releases/v1.0.11/Geranium-v1.0.11.tipa` 2.3 MB，版本 1.0.11 build 12
+- `releases/v1.0.11/Geranium-v1.0.11-source.zip`
+
+**构建信息**：GitHub Actions run `48962072792`（构建成功；首次 `48961821953` 因 `UIActivityItemSource` 需 class 类型编译失败，改为 NSObject 子类修复）。
