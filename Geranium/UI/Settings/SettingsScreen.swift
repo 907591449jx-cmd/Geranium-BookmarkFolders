@@ -15,7 +15,7 @@ struct SettingsScreen: View {
 
     @State private var showDocumentPicker = false
     @State private var showShareSheet = false
-    @State private var sharedFileURL: URL?
+    @State private var sharedExport: BookmarkExport?
     @State private var importMessage: String?
 
     var body: some View {
@@ -38,7 +38,7 @@ struct SettingsScreen: View {
             }
         }
         .sheet(isPresented: $showShareSheet) {
-            BookmarkShareSheet(fileURL: sharedFileURL ?? FileManager.default.temporaryDirectory)
+            BookmarkShareSheet(export: sharedExport ?? BookmarkExport(data: Data(), filename: "定位记录.json"))
         }
         .alert("导入结果", isPresented: Binding(
             get: { importMessage != nil },
@@ -107,11 +107,10 @@ struct SettingsScreen: View {
         do {
             let data = try bookmarkStore.exportBookmarksJSON()
             let formatter = DateFormatter()
-            formatter.dateFormat = "yyyyMMdd-HHmmss"
-            let filename = "Geranium-Bookmarks-\(formatter.string(from: Date())).json"
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
-            try data.write(to: url)
-            sharedFileURL = url
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.dateFormat = "yyMMdd"
+            let filename = "定位记录_\(formatter.string(from: Date())).json"
+            sharedExport = BookmarkExport(data: data, filename: filename)
             showShareSheet = true
         } catch {
             importMessage = "导出失败：\(error.localizedDescription)"
@@ -165,11 +164,40 @@ private struct BookmarkFilePicker: UIViewControllerRepresentable {
     }
 }
 
+private struct BookmarkExport {
+    let data: Data
+    let filename: String
+}
+
+private struct BookmarkShareItem: UIActivityItemSource {
+    let export: BookmarkExport
+
+    func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any {
+        export.data
+    }
+
+    func activityViewController(_ activityViewController: UIActivityViewController,
+                                itemForActivityType activityType: UIActivity.ActivityType?) -> Any? {
+        export.data
+    }
+
+    func activityViewController(_ activityViewController: UIActivityViewController,
+                                filenameForActivityType activityType: UIActivity.ActivityType?) -> String {
+        export.filename
+    }
+
+    func activityViewController(_ activityViewController: UIActivityViewController,
+                                dataTypeIdentifierForActivityType activityType: UIActivity.ActivityType?) -> String {
+        UTType.json.identifier
+    }
+}
+
 private struct BookmarkShareSheet: UIViewControllerRepresentable {
-    let fileURL: URL
+    let export: BookmarkExport
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: [fileURL], applicationActivities: nil)
+        let item = BookmarkShareItem(export: export)
+        return UIActivityViewController(activityItems: [item], applicationActivities: nil)
     }
 
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
