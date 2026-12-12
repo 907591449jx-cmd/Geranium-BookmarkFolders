@@ -130,3 +130,34 @@
 - `releases/v1.0.7/Geranium-v1.0.7-source.zip`
 
 **构建信息**：GitHub Actions run `48957617293`（构建成功）。
+
+---
+
+## v1.0.8（2026-12-12）
+
+**改动**（定位核心源码全程未改）：
+1. 点击收藏地址后，地图面板显示收藏的名字和坐标，不再显示“当前预览”。新增 `previewPoint` 专门记录面板显示内容，不干扰“已选择”标记。
+2. 修复悬浮按钮回真实位置偏移大：CLLocationManager 返回 WGS-84，地图（中国区）用 GCJ-02，居中前先经 `CoordTransform.wgs84ToGcj02` 转换。
+
+**归档文件**：
+- `releases/v1.0.8/Geranium-v1.0.8.tipa` 2.3 MB，版本 1.0.8 build 9
+- `releases/v1.0.8/Geranium-v1.0.8-source.zip`
+
+**构建信息**：GitHub Actions run `48959300014`（构建成功）。
+
+---
+
+## v1.0.9（2026-12-12）
+
+**问题**：从收藏模拟 → 停止 → 再点开始，模拟位置发生变化（期间未选点）。原因：停止后 `pendingManualPoint` 逻辑未区分，第二次开始误用旧的手动选点。
+
+**修复**（定位核心源码全程未改）：
+1. 新增 `pendingManualPoint` 记录“尚未模拟的新选点”。
+2. 从收藏模拟时直接记入 `lastSpoofedPoint` 并清空待选点；停止模拟不清 `lastSpoofedPoint`。
+3. 再次点“开始模拟”时优先用待选点，否则沿用 `lastSpoofedPoint`，保证位置不变；只有用户在地图/搜索里新选点才会改变。
+
+**归档文件**：
+- `releases/v1.0.9/Geranium-v1.0.9.tipa` 2.3 MB，版本 1.0.9 build 10
+- `releases/v1.0.9/Geranium-v1.0.9-source.zip`
+
+**构建信息**：GitHub Actions run `48959834736`（构建成功）。
