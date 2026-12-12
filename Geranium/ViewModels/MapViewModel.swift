@@ -62,6 +62,7 @@ final class MapViewModel: ObservableObject {
     private let locationAuthorizer = LocationModel()
     private var hasCenteredOnUser = false
     private var searchTask: Task<Void, Never>?
+    private var stopGeneration = 0
 
     init(engine: LocationSpoofingEngine, settings: LocSimSettings, bookmarkStore: BookmarkStore) {
         self.engine = engine
@@ -174,10 +175,24 @@ final class MapViewModel: ObservableObject {
     }
 
     func stopSpoofing() {
+        stopGeneration &+= 1
+        let generation = stopGeneration
         engine.stopSpoofing()
         bookmarkStore.markAsLastUsed(nil)
         if let coordinate = lastSpoofedPoint?.coordinate {
             centerMap(on: coordinate)
+        }
+        scheduleStopRetry(generation: generation, delay: 0.25)
+        scheduleStopRetry(generation: generation, delay: 0.8)
+    }
+
+    /// 部分机型首次 stopLocSim 的 clear+flush 时序不稳定，延迟补停确保生效。
+    private func scheduleStopRetry(generation: Int, delay: Double) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            guard let self else { return }
+            guard self.stopGeneration == generation else { return }
+            guard !self.engine.session.isActive else { return }
+            LocSimManager.stopLocSim()
         }
     }
 
@@ -233,6 +248,7 @@ final class MapViewModel: ObservableObject {
     }
 
     private func startSpoofing(point: LocationPoint, bookmark: Bookmark?) {
+        stopGeneration &+= 1
         lastSpoofedPoint = point
         previewPoint = point
         pendingManualPoint = nil
