@@ -54,17 +54,18 @@ struct MapCanvasView: UIViewRepresentable {
             guard let mapView else { return }
             mapView.removeAnnotations(mapView.annotations.filter { !($0 is MKUserLocation) })
 
-            if let active {
-                let annotation = MKPointAnnotation()
-                annotation.title = "正在模拟"
-                annotation.coordinate = active
-                mapView.addAnnotation(annotation)
-            }
-
             if let selected {
                 let annotation = MKPointAnnotation()
                 annotation.title = "已选择"
                 annotation.coordinate = selected
+                mapView.addAnnotation(annotation)
+            }
+
+            // 后添加“正在模拟”，使其定位圆点显示在“已选择”图钉上层。
+            if let active {
+                let annotation = MKPointAnnotation()
+                annotation.title = "正在模拟"
+                annotation.coordinate = active
                 mapView.addAnnotation(annotation)
             }
         }
@@ -89,6 +90,18 @@ struct MapCanvasView: UIViewRepresentable {
 
         func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
             guard !(annotation is MKUserLocation) else { return nil }
+
+            // “正在模拟”渲染成系统定位圆点样式：蓝色实心圆 + 半透明光晕外圈。
+            if annotation.title??.contains("正在模拟") == true {
+                let identifier = "SimLocationDot"
+                let view = mapView.dequeueReusableAnnotationView(withIdentifier: identifier) ?? MKAnnotationView(annotation: annotation, reuseIdentifier: identifier)
+                view.annotation = annotation
+                view.image = Self.locationDotImage()
+                view.centerOffset = CGVector(dx: 0, dy: 0)
+                view.canShowCallout = true
+                return view
+            }
+
             let identifier = "MapAnnotation"
             var annotationView = mapView.dequeueReusableAnnotationView(withIdentifier: identifier) as? MKMarkerAnnotationView
             if annotationView == nil {
@@ -96,12 +109,28 @@ struct MapCanvasView: UIViewRepresentable {
             }
             annotationView?.annotation = annotation
             annotationView?.glyphImage = UIImage(systemName: "mappin")
-            if annotation.title??.contains("正在模拟") == true {
-                annotationView?.markerTintColor = UIColor.systemGreen
-            } else {
-                annotationView?.markerTintColor = UIColor.systemBlue
-            }
+            annotationView?.markerTintColor = UIColor.systemBlue
             return annotationView
+        }
+
+        /// 生成一个类似系统定位点的蓝色圆点（带半透明光晕）。
+        private static func locationDotImage() -> UIImage {
+            let size: CGFloat = 44
+            let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size))
+            return renderer.image { ctx in
+                let rect = CGRect(x: 0, y: 0, width: size, height: size)
+                // 光晕
+                UIColor.systemBlue.withAlphaComponent(0.18).setFill()
+                UIBezierPath(ovalIn: rect).fill()
+                // 白色描边
+                let inner = rect.insetBy(dx: 6, dy: 6)
+                UIColor.white.setFill()
+                UIBezierPath(ovalIn: inner).fill()
+                // 蓝色实心圆
+                let core = rect.insetBy(dx: 10, dy: 10)
+                UIColor.systemBlue.setFill()
+                UIBezierPath(ovalIn: core).fill()
+            }
         }
     }
 }
