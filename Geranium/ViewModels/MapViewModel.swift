@@ -216,8 +216,10 @@ final class MapViewModel: ObservableObject {
     }
 
     private func centerMap(on coordinate: CLLocationCoordinate2D) {
+        let span = settings.mapSpanDegrees
         withAnimation(settings.dampedAnimations ? .spring(response: 0.45, dampingFraction: 0.75) : .default) {
-            mapRegion = MKCoordinateRegion(center: coordinate, span: mapRegion.span)
+            mapRegion = MKCoordinateRegion(center: coordinate,
+                                           span: MKCoordinateSpan(latitudeDelta: span, longitudeDelta: span))
         }
         lastMapCenter = coordinate
     }
