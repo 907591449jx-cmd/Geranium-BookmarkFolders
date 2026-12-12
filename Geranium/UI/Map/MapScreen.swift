@@ -21,7 +21,6 @@ struct MapScreen: View {
             MapCanvasView(region: $viewModel.mapRegion,
                           selectedCoordinate: viewModel.selectedLocation?.coordinate,
                           activeCoordinate: viewModel.activeLocation?.coordinate,
-                          lastSpoofedCoordinate: viewModel.lastSpoofedPoint?.coordinate,
                           onTap: { coordinate in
                               dismissKeyboard()
                               viewModel.handleMapTap(coordinate)
@@ -53,8 +52,7 @@ struct MapScreen: View {
                     .padding()
             }
 
-            FloatingAddButton(action: viewModel.openBookmarkCreator,
-                              recenterAction: viewModel.recenterOnLocation)
+            FloatingAddButton(action: viewModel.openBookmarkCreator)
         }
         .alert(isPresented: $viewModel.showErrorAlert) {
             Alert(title: Text(""),
@@ -134,9 +132,9 @@ private struct MapControlPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(viewModel.previewPoint?.label ?? viewModel.selectedLocation?.label ?? "当前预览")
+                Text(viewModel.selectedLocation?.label ?? "当前预览")
                     .font(.headline)
-                if let coordinate = viewModel.previewPoint?.coordinateDescription ?? viewModel.selectedLocation?.coordinateDescription {
+                if let coordinate = viewModel.selectedLocation?.coordinateDescription {
                     Text(coordinate)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -170,35 +168,19 @@ private struct MapControlPanel: View {
 
 private struct FloatingAddButton: View {
     var action: () -> Void
-    var recenterAction: () -> Void
 
     var body: some View {
         VStack {
             Spacer()
             HStack {
                 Spacer()
-                VStack(spacing: 14) {
-                    Button(action: recenterAction) {
-                        Image(systemName: "location.fill")
-                            .font(.title3)
-                            .foregroundColor(Color.accentColor)
-                            .padding(14)
-                            .background(.ultraThinMaterial, in: Circle())
-                            .overlay {
-                                Circle().strokeBorder(Color.accentColor.opacity(0.4), lineWidth: 1)
-                            }
-                            .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
-                    }
-                    .accessibilityLabel(Text("回到定位位置"))
-
-                    Button(action: action) {
-                        Image(systemName: "plus")
-                            .font(.title2)
-                            .foregroundColor(.white)
-                            .padding(18)
-                            .background(Color.accentColor, in: Circle())
-                            .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
-                    }
+                Button(action: action) {
+                    Image(systemName: "plus")
+                        .font(.title2)
+                        .foregroundColor(.white)
+                        .padding(18)
+                        .background(Color.accentColor, in: Circle())
+                        .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
                 }
                 .padding(.trailing, 24)
                 .padding(.bottom, 120)
