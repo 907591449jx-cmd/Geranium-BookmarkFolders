@@ -7,16 +7,12 @@
 
 import Foundation
 import MapKit
-import CoreLocation
 import Combine
 import SwiftUI
 
 @MainActor
 final class MapViewModel: ObservableObject {
     @Published var selectedLocation: LocationPoint?
-    @Published var lastSpoofedPoint: LocationPoint?
-    @Published var previewPoint: LocationPoint?
-    private var pendingManualPoint: LocationPoint?
     @Published var mapRegion: MKCoordinateRegion
     @Published var editorMode: BookmarkEditorMode?
     @Published var errorMessage: String?
@@ -103,10 +99,7 @@ final class MapViewModel: ObservableObject {
     }
 
     func handleMapTap(_ coordinate: CLLocationCoordinate2D) {
-        let point = LocationPoint(coordinate: coordinate, label: nil)
-        selectedLocation = point
-        previewPoint = point
-        pendingManualPoint = point
+        selectedLocation = LocationPoint(coordinate: coordinate, label: nil)
         if settings.autoCenterOnSelection {
             centerMap(on: coordinate)
         }
@@ -140,64 +133,29 @@ final class MapViewModel: ObservableObject {
     }
 
     func startSpoofingSelected() {
-        let point = pendingManualPoint ?? lastSpoofedPoint ?? selectedLocation
-        guard let point else {
+        guard let selectedLocation else {
             engine.recordError(.invalidCoordinate)
             errorMessage = "请先在地图上选择一个有效的位置"
             showErrorAlert = true
             return
         }
-        startSpoofing(point: point, bookmark: nil)
+        startSpoofing(point: selectedLocation, bookmark: nil)
     }
 
     func focus(on bookmark: Bookmark, autoStartOverride: Bool? = nil) {
         let point = bookmark.locationPoint
+        selectedLocation = point
         centerMap(on: point.coordinate)
 
         let shouldAutoStart = autoStartOverride ?? settings.autoStartFromBookmarks
         if shouldAutoStart {
             startSpoofing(point: point, bookmark: bookmark)
-        } else {
-            selectedLocation = point
-            previewPoint = point
-            pendingManualPoint = point
         }
-    }
-
-    func recenterOnLocation() {
-        guard let wgsCoordinate = locationAuthorizer.currentLocation?.coordinate else {
-            errorMessage = "尚未获取到真实位置，请确认已允许定位权限"
-            showErrorAlert = true
-            return
-        }
-        let mapCoordinate = CoordTransform.wgs84ToGcj02(wgsCoordinate)
-        centerMap(on: mapCoordinate)
     }
 
     func stopSpoofing() {
         engine.stopSpoofing()
         bookmarkStore.markAsLastUsed(nil)
-        if let coordinate = lastSpoofedPoint?.coordinate {
-            centerMap(on: coordinate)
-        }
-        // 复现“重新进入 App”的效果：新建一个定位管理器并首次 startUpdatingLocation，
-        // 促使 locationd 尽快重新下发真实位置，避免停止后其他 App 长时间停留在假位置。
-        refreshRealLocationWithFreshManager()
-    }
-
-    private var refreshManager: CLLocationManager?
-
-    private func refreshRealLocationWithFreshManager() {
-        let manager = CLLocationManager()
-        refreshManager = manager
-        manager.requestAlwaysAuthorization()
-        manager.startUpdatingLocation()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
-            manager.stopUpdatingLocation()
-            if self?.refreshManager === manager {
-                self?.refreshManager = nil
-            }
-        }
     }
 
     func performSearch() {
@@ -233,10 +191,7 @@ final class MapViewModel: ObservableObject {
 
     func selectSearchResult(_ result: SearchResult) {
         let coordinate = result.mapItem.placemark.coordinate
-        let point = LocationPoint(coordinate: coordinate, label: result.title, note: result.subtitle)
-        selectedLocation = point
-        previewPoint = point
-        pendingManualPoint = point
+        selectedLocation = LocationPoint(coordinate: coordinate, label: result.title, note: result.subtitle)
         centerMap(on: coordinate)
         showSearchResults = false
         searchResults = []
@@ -252,10 +207,6 @@ final class MapViewModel: ObservableObject {
     }
 
     private func startSpoofing(point: LocationPoint, bookmark: Bookmark?) {
-        lastSpoofedPoint = point
-        previewPoint = point
-        pendingManualPoint = nil
-        centerMap(on: point.coordinate)
         engine.startSpoofing(point: point)
         if let bookmark {
             bookmarkStore.markAsLastUsed(bookmark)
