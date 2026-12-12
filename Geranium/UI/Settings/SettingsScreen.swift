@@ -6,9 +6,16 @@
 //
 
 import SwiftUI
+import UIKit
+import UniformTypeIdentifiers
 
 struct SettingsScreen: View {
     @ObservedObject var viewModel: SettingsViewModel
+    @EnvironmentObject private var bookmarkStore: BookmarkStore
+
+    @State private var showDocumentPicker = false
+    @State private var sharedFileURL: URL?
+    @State private var importMessage: String?
 
     var body: some View {
         Group {
@@ -23,6 +30,22 @@ struct SettingsScreen: View {
                         .navigationTitle("设置")
                 }
             }
+        }
+        .sheet(isPresented: $showDocumentPicker) {
+            BookmarkFilePicker { url in
+                importBookmarks(from: url)
+            }
+        }
+        .sheet(item: $sharedFileURL) { url in
+            BookmarkShareSheet(fileURL: url)
+        }
+        .alert("导入结果", isPresented: Binding(
+            get: { importMessage != nil },
+            set: { if !$0 { importMessage = nil } }
+        )) {
+            Button("确定", role: .cancel) {}
+        } message: {
+            Text(importMessage ?? "")
         }
     }
 
@@ -40,6 +63,20 @@ struct SettingsScreen: View {
                         .font(.caption)
                 }
                 .padding(.vertical, 6)
+            }
+
+            Section(header: Text("收藏备份"), footer: Text("导出为 JSON 文件，导入时按原顺序完整恢复（含地区分组）。")) {
+                Button {
+                    exportBookmarks()
+                } label: {
+                    Label("导出收藏", systemImage: "square.and.arrow.up")
+                }
+
+                Button {
+                    showDocumentPicker = true
+                } label: {
+                    Label("导入收藏", systemImage: "square.and.arrow.down")
+                }
             }
 
             Section(header: Text("关于")) {
@@ -64,4 +101,74 @@ struct SettingsScreen: View {
             set: { viewModel.settings[keyPath: keyPath] = $0 }
         )
     }
+
+    private func exportBookmarks() {
+        do {
+            let data = try bookmarkStore.exportBookmarksJSON()
+            let formatter = DateFormatter()
+            formatter.dateFormat = "yyyyMMdd-HHmmss"
+            let filename = "Geranium-Bookmarks-\(formatter.string(from: Date())).json"
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
+            try data.write(to: url)
+            sharedFileURL = url
+        } catch {
+            importMessage = "导出失败：\(error.localizedDescription)"
+        }
+    }
+
+    private func importBookmarks(from url: URL) {
+        defer { url.stopAccessingSecurityScopedResource() }
+        guard url.startAccessingSecurityScopedResource() else {
+            importMessage = "无法读取所选文件。"
+            return
+        }
+        do {
+            let data = try Data(contentsOf: url)
+            let count = try bookmarkStore.importBookmarksJSON(data)
+            importMessage = "成功导入 \(count) 条收藏，顺序已保留。"
+        } catch {
+            importMessage = "导入失败：\(error.localizedDescription)"
+        }
+    }
+}
+
+private struct BookmarkFilePicker: UIViewControllerRepresentable {
+    var onPick: (URL) -> Void
+
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [UTType.json], asCopy: true)
+        picker.delegate = context.coordinator
+        picker.allowsMultipleSelection = false
+        return picker
+    }
+
+    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onPick: onPick)
+    }
+
+    final class Coordinator: NSObject, UIDocumentPickerDelegate {
+        let onPick: (URL) -> Void
+
+        init(onPick: @escaping (URL) -> Void) {
+            self.onPick = onPick
+        }
+
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            if let url = urls.first {
+                onPick(url)
+            }
+        }
+    }
+}
+
+private struct BookmarkShareSheet: UIViewControllerRepresentable {
+    let fileURL: URL
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [fileURL], applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
