@@ -52,7 +52,8 @@ struct MapScreen: View {
                     .padding()
             }
 
-            FloatingAddButton(action: viewModel.openBookmarkCreator)
+            FloatingAddButton(action: viewModel.openBookmarkCreator,
+                              recenterAction: viewModel.recenterOnLocation)
         }
         .alert(isPresented: $viewModel.showErrorAlert) {
             Alert(title: Text(""),
@@ -168,19 +169,35 @@ private struct MapControlPanel: View {
 
 private struct FloatingAddButton: View {
     var action: () -> Void
+    var recenterAction: () -> Void
 
     var body: some View {
         VStack {
             Spacer()
             HStack {
                 Spacer()
-                Button(action: action) {
-                    Image(systemName: "plus")
-                        .font(.title2)
-                        .foregroundColor(.white)
-                        .padding(18)
-                        .background(Color.accentColor, in: Circle())
-                        .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
+                VStack(spacing: 14) {
+                    Button(action: recenterAction) {
+                        Image(systemName: "location.fill")
+                            .font(.title3)
+                            .foregroundColor(Color.accentColor)
+                            .padding(14)
+                            .background(.ultraThinMaterial, in: Circle())
+                            .overlay {
+                                Circle().strokeBorder(Color.accentColor.opacity(0.4), lineWidth: 1)
+                            }
+                            .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+                    }
+                    .accessibilityLabel(Text("回到定位位置"))
+
+                    Button(action: action) {
+                        Image(systemName: "plus")
+                            .font(.title2)
+                            .foregroundColor(.white)
+                            .padding(18)
+                            .background(Color.accentColor, in: Circle())
+                            .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
+                    }
                 }
                 .padding(.trailing, 24)
                 .padding(.bottom, 120)
