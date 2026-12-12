@@ -14,6 +14,7 @@ struct SettingsScreen: View {
     @EnvironmentObject private var bookmarkStore: BookmarkStore
 
     @State private var showDocumentPicker = false
+    @State private var showShareSheet = false
     @State private var sharedFileURL: URL?
     @State private var importMessage: String?
 
@@ -36,8 +37,8 @@ struct SettingsScreen: View {
                 importBookmarks(from: url)
             }
         }
-        .sheet(item: $sharedFileURL) { url in
-            BookmarkShareSheet(fileURL: url)
+        .sheet(isPresented: $showShareSheet) {
+            BookmarkShareSheet(fileURL: sharedFileURL ?? FileManager.default.temporaryDirectory)
         }
         .alert("导入结果", isPresented: Binding(
             get: { importMessage != nil },
@@ -111,6 +112,7 @@ struct SettingsScreen: View {
             let url = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
             try data.write(to: url)
             sharedFileURL = url
+            showShareSheet = true
         } catch {
             importMessage = "导出失败：\(error.localizedDescription)"
         }
