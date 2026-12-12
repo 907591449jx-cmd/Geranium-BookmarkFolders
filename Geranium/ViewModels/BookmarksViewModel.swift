@@ -66,6 +66,19 @@ final class BookmarksViewModel: ObservableObject {
         store.moveBookmarks(from: source, to: destination)
     }
 
+    func moveBookmarks(in region: String, from source: IndexSet, to destination: Int) {
+        store.moveBookmarks(in: region, from: source, to: destination)
+    }
+
+    func exportBookmarksJSON() throws -> Data {
+        try store.exportBookmarksJSON()
+    }
+
+    @discardableResult
+    func importBookmarksJSON(_ data: Data) throws -> Int {
+        try store.importBookmarksJSON(data)
+    }
+
     func addBookmark() {
         editorMode = .create(nil)
     }
