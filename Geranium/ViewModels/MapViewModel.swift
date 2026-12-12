@@ -182,17 +182,22 @@ final class MapViewModel: ObservableObject {
         if let coordinate = lastSpoofedPoint?.coordinate {
             centerMap(on: coordinate)
         }
-        scheduleStopRetry(generation: generation, delay: 0.25)
-        scheduleStopRetry(generation: generation, delay: 0.8)
+        // 部分机型 clear+flush 时序不稳定，且系统恢复真实定位较慢，
+        // 在多个时间点补停，确保模拟被彻底清除、locationd 不再下发假位置。
+        for delay in [0.1, 0.3, 0.6, 1.0, 1.5, 2.5] {
+            scheduleStopRetry(generation: generation, delay: delay)
+        }
     }
 
-    /// 部分机型首次 stopLocSim 的 clear+flush 时序不稳定，延迟补停确保生效。
+    /// 延迟补停：停止模拟 + 清空模拟位置 + flush，多时间点覆盖慢响应机型。
     private func scheduleStopRetry(generation: Int, delay: Double) {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             guard let self else { return }
             guard self.stopGeneration == generation else { return }
             guard !self.engine.session.isActive else { return }
-            LocSimManager.stopLocSim()
+            LocSimManager.simManager.stopLocationSimulation()
+            LocSimManager.simManager.clearSimulatedLocations()
+            LocSimManager.simManager.flush()
         }
     }
 
