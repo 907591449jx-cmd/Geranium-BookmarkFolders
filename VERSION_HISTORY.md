@@ -209,3 +209,17 @@
 - `releases/v1.0.12/Geranium-v1.0.12-source.zip`
 
 **构建信息**：GitHub Actions run `48963555178`（构建成功）。
+
+---
+
+## v1.0.13（2026-12-12）
+
+**问题定位**：用户指出修改前（原始精简版）点停止模拟是“立马消失”的，怀疑是我叠加的补停逻辑导致假位置残留。核对确认：核心 `stopLocSim` / `engine.stopSpoofing` 全程未改；基线 `fc717d3` 的 `stopSpoofing` 只有一次干净的 `engine.stopSpoofing()`。v1.0.10/v1.0.12 叠加上去的多次 `stopLocationSimulation`+`clear`+`flush` 反而可能干扰 locationd 正常停止流程。
+
+**修复**：将 `stopSpoofing` 回退到原始基线——单次 `engine.stopSpoofing()`，移除全部延迟补停、`stopGeneration` 代次、`scheduleStopRetry`。仅保留停止后的地图居中（只影响显示，不影响停止行为）。init 内订阅经比对与基线一致。
+
+**归档文件**：
+- `releases/v1.0.13/Geranium-v1.0.13.tipa` 2.3 MB，版本 1.0.13 build 14
+- `releases/v1.0.13/Geranium-v1.0.13-source.zip`
+
+**构建信息**：GitHub Actions run `48964554141`（构建成功）。
