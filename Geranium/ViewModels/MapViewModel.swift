@@ -153,6 +153,12 @@ final class MapViewModel: ObservableObject {
         }
     }
 
+    func recenterOnLocation() {
+        let point = engine.session.activePoint ?? selectedLocation
+        guard let coordinate = point?.coordinate else { return }
+        centerMap(on: coordinate)
+    }
+
     func stopSpoofing() {
         let lastCoordinate = engine.session.activePoint?.coordinate ?? selectedLocation?.coordinate
         engine.stopSpoofing()
