@@ -102,3 +102,31 @@
 - `releases/v1.0.5/Geranium-v1.0.5-source.zip`
 
 **构建信息**：GitHub Actions run `48956052988`（构建成功）。
+
+---
+
+## v1.0.6（2026-12-12）
+
+**改动**（定位核心源码全程未改）：
+1. 修复点击“多选”时下方列表乱跳：底部工具栏由占空间的 `safeAreaInset` 改为覆盖式 `.overlay`，并去掉切换动画。
+2. “未分类”分组不再显示标题区域（无地区收藏直接成组显示，不占一行空白）。
+
+**归档文件**：
+- `releases/v1.0.6/Geranium-v1.0.6.tipa` 2.3 MB，版本 1.0.6 build 7
+- `releases/v1.0.6/Geranium-v1.0.6-source.zip`
+
+**构建信息**：GitHub Actions run `48956736830`（构建成功）。
+
+---
+
+## v1.0.7（2026-12-12）
+
+**改动**（定位核心源码全程未改）：
+1. 定位图标悬浮按钮改为：点击后回到**设备真实位置**（CLLocationManager 当前坐标），并按设置里的默认缩放比例显示地图。不再回到模拟点或“最近定位”。
+2. 若尚未获取到真实位置，会提示确认定位权限。
+
+**归档文件**：
+- `releases/v1.0.7/Geranium-v1.0.7.tipa` 2.2 MB，版本 1.0.7 build 8
+- `releases/v1.0.7/Geranium-v1.0.7-source.zip`
+
+**构建信息**：GitHub Actions run `48957617293`（构建成功）。
