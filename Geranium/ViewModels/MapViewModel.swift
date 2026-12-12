@@ -13,6 +13,7 @@ import SwiftUI
 @MainActor
 final class MapViewModel: ObservableObject {
     @Published var selectedLocation: LocationPoint?
+    @Published var lastSpoofedPoint: LocationPoint?
     @Published var mapRegion: MKCoordinateRegion
     @Published var editorMode: BookmarkEditorMode?
     @Published var errorMessage: String?
@@ -144,29 +145,26 @@ final class MapViewModel: ObservableObject {
 
     func focus(on bookmark: Bookmark, autoStartOverride: Bool? = nil) {
         let point = bookmark.locationPoint
-        selectedLocation = point
         centerMap(on: point.coordinate)
 
         let shouldAutoStart = autoStartOverride ?? settings.autoStartFromBookmarks
         if shouldAutoStart {
             startSpoofing(point: point, bookmark: bookmark)
+        } else {
+            selectedLocation = point
         }
     }
 
     func recenterOnLocation() {
-        let point = engine.session.activePoint ?? selectedLocation
+        let point = engine.session.activePoint ?? lastSpoofedPoint ?? selectedLocation
         guard let coordinate = point?.coordinate else { return }
         centerMap(on: coordinate)
     }
 
     func stopSpoofing() {
-        let lastCoordinate = engine.session.activePoint?.coordinate ?? selectedLocation?.coordinate
         engine.stopSpoofing()
         bookmarkStore.markAsLastUsed(nil)
-        if let coordinate = lastCoordinate {
-            selectedLocation = LocationPoint(coordinate: coordinate,
-                                             label: selectedLocation?.label ?? "定位点",
-                                             note: selectedLocation?.note)
+        if let coordinate = lastSpoofedPoint?.coordinate {
             centerMap(on: coordinate)
         }
     }
@@ -220,6 +218,7 @@ final class MapViewModel: ObservableObject {
     }
 
     private func startSpoofing(point: LocationPoint, bookmark: Bookmark?) {
+        lastSpoofedPoint = point
         centerMap(on: point.coordinate)
         engine.startSpoofing(point: point)
         if let bookmark {
