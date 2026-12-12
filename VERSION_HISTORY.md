@@ -223,3 +223,19 @@
 - `releases/v1.0.13/Geranium-v1.0.13-source.zip`
 
 **构建信息**：GitHub Actions run `48964554141`（构建成功）。
+
+---
+
+## v1.0.14（2026-12-12）
+
+**线索**：用户发现停止模拟后假位置残留，但“重新进入 App 后很快恢复真实位置”。
+
+**分析**：重新进入 App 会新建 `LocationModel`/`CLLocationManager` 并首次 `startUpdatingLocation()`，这一动作让 locationd 重新下发真实位置；而停止模拟时没有触发。
+
+**修复**（定位核心源码全程未改）：在 `stopSpoofing()` 停止后，新建一个 `CLLocationManager` 调用 `requestAlwaysAuthorization()` + `startUpdatingLocation()` 复现“重新进入”效果，3 秒后停止并释放。停止本身仍是原始单次 `engine.stopSpoofing()`，无补停。
+
+**归档文件**：
+- `releases/v1.0.14/Geranium-v1.0.14.tipa` 2.3 MB，版本 1.0.14 build 15
+- `releases/v1.0.14/Geranium-v1.0.14-source.zip`
+
+**构建信息**：GitHub Actions run `48965443519`（构建成功）。
