@@ -15,6 +15,7 @@ final class MapViewModel: ObservableObject {
     @Published var selectedLocation: LocationPoint?
     @Published var lastSpoofedPoint: LocationPoint?
     @Published var previewPoint: LocationPoint?
+    private var pendingManualPoint: LocationPoint?
     @Published var mapRegion: MKCoordinateRegion
     @Published var editorMode: BookmarkEditorMode?
     @Published var errorMessage: String?
@@ -104,6 +105,7 @@ final class MapViewModel: ObservableObject {
         let point = LocationPoint(coordinate: coordinate, label: nil)
         selectedLocation = point
         previewPoint = point
+        pendingManualPoint = point
         if settings.autoCenterOnSelection {
             centerMap(on: coordinate)
         }
@@ -137,13 +139,14 @@ final class MapViewModel: ObservableObject {
     }
 
     func startSpoofingSelected() {
-        guard let selectedLocation else {
+        let point = pendingManualPoint ?? lastSpoofedPoint ?? selectedLocation
+        guard let point else {
             engine.recordError(.invalidCoordinate)
             errorMessage = "请先在地图上选择一个有效的位置"
             showErrorAlert = true
             return
         }
-        startSpoofing(point: selectedLocation, bookmark: nil)
+        startSpoofing(point: point, bookmark: nil)
     }
 
     func focus(on bookmark: Bookmark, autoStartOverride: Bool? = nil) {
@@ -155,6 +158,8 @@ final class MapViewModel: ObservableObject {
             startSpoofing(point: point, bookmark: bookmark)
         } else {
             selectedLocation = point
+            previewPoint = point
+            pendingManualPoint = point
         }
     }
 
@@ -212,6 +217,7 @@ final class MapViewModel: ObservableObject {
         let point = LocationPoint(coordinate: coordinate, label: result.title, note: result.subtitle)
         selectedLocation = point
         previewPoint = point
+        pendingManualPoint = point
         centerMap(on: coordinate)
         showSearchResults = false
         searchResults = []
@@ -229,6 +235,7 @@ final class MapViewModel: ObservableObject {
     private func startSpoofing(point: LocationPoint, bookmark: Bookmark?) {
         lastSpoofedPoint = point
         previewPoint = point
+        pendingManualPoint = nil
         centerMap(on: point.coordinate)
         engine.startSpoofing(point: point)
         if let bookmark {
