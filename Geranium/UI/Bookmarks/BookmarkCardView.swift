@@ -25,6 +25,7 @@ struct BookmarkCardView: View {
                 }
             }
             .padding(.vertical, 6)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
