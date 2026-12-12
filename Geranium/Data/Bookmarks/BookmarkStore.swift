@@ -62,6 +62,42 @@ final class BookmarkStore: ObservableObject {
         persist()
     }
 
+    func moveBookmarks(in region: String, from source: IndexSet, to destination: Int) {
+        let globalIndices = bookmarks.indices.filter { bookmarks[$0].region == region }
+        var slice = globalIndices.map { bookmarks[$0] }
+        slice.move(fromOffsets: source, toOffset: destination)
+        for (offset, index) in globalIndices.enumerated() {
+            bookmarks[index] = slice[offset]
+        }
+        persist()
+    }
+
+    func replaceBookmarks(_ newBookmarks: [Bookmark]) {
+        bookmarks = newBookmarks
+        persist()
+    }
+
+    func exportBookmarksJSON() throws -> Data {
+        let payload = ["bookmarks": bookmarks.map(\.dictionaryRepresentation)]
+        return try JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys])
+    }
+
+    @discardableResult
+    func importBookmarksJSON(_ data: Data) throws -> Int {
+        let object = try JSONSerialization.jsonObject(with: data)
+        guard let dict = object as? [String: Any],
+              let array = dict["bookmarks"] as? [[String: Any]] else {
+            throw BookmarkImportError.invalidFormat
+        }
+        let imported = array.compactMap(Bookmark.init(dictionary:))
+        guard imported.count == array.count else {
+            throw BookmarkImportError.invalidFormat
+        }
+        bookmarks = imported
+        persist()
+        return imported.count
+    }
+
     func bookmark(for id: UUID?) -> Bookmark? {
         guard let id else { return nil }
         return bookmarks.first(where: { $0.id == id })
@@ -141,6 +177,17 @@ final class BookmarkStore: ObservableObject {
     private func refreshLegacyImportFlag() {
         let alreadyImported = defaults.bool(forKey: legacyImportKey)
         canImportLegacyRecords = !alreadyImported && LegacyMikaImporter.hasRecords
+    }
+}
+
+enum BookmarkImportError: LocalizedError {
+    case invalidFormat
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidFormat:
+            return "文件格式不正确，请选择本应用导出的收藏备份。"
+        }
     }
 }
 
