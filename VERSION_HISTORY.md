@@ -23,3 +23,17 @@
 - `releases/v1.0.0/Geranium-v1.0.0-source.zip`
 
 **构建信息**：仓库 commit `fc717d3`，GitHub Actions run `48949371914`（macos-latest，构建成功）。
+
+---
+
+## v1.0.1（2026-12-12）
+
+**修复**：点击收藏无法启动模拟。
+1. 收藏卡片恢复整行可点（`.contentShape(Rectangle())`），避免点击落在空白处无响应。
+2. 点击收藏改为**无条件启动模拟**（`autoStartOverride: true`），不再受“点击收藏自动开始模拟”设置开关影响。
+
+**归档文件**：
+- `releases/v1.0.1/Geranium-v1.0.1.tipa`（2.2 MB，版本 1.0.1 build 2）
+- `releases/v1.0.1/Geranium-v1.0.1-source.zip`
+
+**构建信息**：仓库 commit `b2c390d`，GitHub Actions run `48950143207`（构建成功）。
