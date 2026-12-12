@@ -191,3 +191,21 @@
 - `releases/v1.0.11/Geranium-v1.0.11-source.zip`
 
 **构建信息**：GitHub Actions run `48962072792`（构建成功；首次 `48961821953` 因 `UIActivityItemSource` 需 class 类型编译失败，改为 NSObject 子类修复）。
+
+---
+
+## v1.0.12（2026-12-12）
+
+**问题**：点停止模拟后，其他 App 仍显示假位置很久（用户判断系统定位恢复慢）。
+
+**说明**：iOS 不允许强制其他 App 立刻刷新其已缓存的位置，也无法让系统瞬间重获 GPS；本版只强化“我方彻底停止模拟”这部分。
+
+**修复**（定位核心源码全程未改）：
+1. 停止后补停时间点加密为 0.1/0.3/0.6/1.0/1.5/2.5 秒共 6 次，覆盖慢响应机型与系统恢复窗口。
+2. 每次补停直接调用 `stopLocationSimulation` + `clearSimulatedLocations` + `flush`，确保 locationd 不再下发假位置；代次标记防止误停新模拟。
+
+**归档文件**：
+- `releases/v1.0.12/Geranium-v1.0.12.tipa` 2.3 MB，版本 1.0.12 build 13
+- `releases/v1.0.12/Geranium-v1.0.12-source.zip`
+
+**构建信息**：GitHub Actions run `48963555178`（构建成功）。
