@@ -156,8 +156,11 @@ final class MapViewModel: ObservableObject {
     }
 
     func recenterOnLocation() {
-        let point = engine.session.activePoint ?? lastSpoofedPoint ?? selectedLocation
-        guard let coordinate = point?.coordinate else { return }
+        guard let coordinate = locationAuthorizer.currentLocation?.coordinate else {
+            errorMessage = "尚未获取到真实位置，请确认已允许定位权限"
+            showErrorAlert = true
+            return
+        }
         centerMap(on: coordinate)
     }
 
