@@ -70,3 +70,16 @@
 - `releases/v1.0.3/Geranium-v1.0.3-source.zip`
 
 **构建信息**：GitHub Actions run `48954210438`（构建成功）。
+
+---
+
+## v1.0.4（2026-12-12）
+
+**改动**（定位核心源码全程未改）：
+1. 地图页新增“回到定位位置”悬浮按钮（+ 按钮上方，定位图标），点击后地图立即居中到正在模拟的定位点；未模拟时居中到最后选择的点。
+
+**归档文件**：
+- `releases/v1.0.4/Geranium-v1.0.4.tipa` 2.2 MB，版本 1.0.4 build 5
+- `releases/v1.0.4/Geranium-v1.0.4-source.zip`
+
+**构建信息**：GitHub Actions run `48954780454`（构建成功）。
