@@ -11,6 +11,9 @@ struct BookmarksScreen: View {
     @ObservedObject var viewModel: BookmarksViewModel
     @EnvironmentObject private var bookmarkStore: BookmarkStore
 
+    @State private var isSelecting = false
+    @State private var selectedIDs: Set<UUID> = []
+
     private struct BookmarkGroup: Identifiable {
         let region: String
         let items: [Bookmark]
@@ -58,10 +61,22 @@ struct BookmarksScreen: View {
                   message: Text(viewModel.importResultMessage ?? ""),
                   dismissButton: .default(Text("确定")))
         }
+        .alert("删除收藏", isPresented: $showDeleteConfirm) {
+            Button("取消", role: .cancel) {}
+            Button("删除 \(selectedIDs.count) 条", role: .destructive) {
+                viewModel.deleteBookmarks(withIDs: selectedIDs)
+                selectedIDs.removeAll()
+                isSelecting = false
+            }
+        } message: {
+            Text("确定删除选中的 \(selectedIDs.count) 条收藏吗？")
+        }
         .onAppear {
             viewModel.evaluateLegacyState()
         }
     }
+
+    @State private var showDeleteConfirm = false
 
     private var bookmarksList: some View {
         List {
@@ -81,26 +96,45 @@ struct BookmarksScreen: View {
                 .listRowBackground(Color.clear)
             } else {
                 ForEach(groupedBookmarks) { group in
-                    Section(header: Text(group.region.isEmpty ? "未分类" : group.region)) {
+                    Section(header: Text(group.region.isEmpty ? "未分类" : group.region)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .textCase(nil)
+                        .padding(.vertical, -2)) {
                         ForEach(group.items) { bookmark in
-                            BookmarkCardView(bookmark: bookmark,
-                                             isActive: bookmark.id == bookmarkStore.lastUsedBookmarkID,
-                                             action: {
-                                viewModel.select(bookmark)
-                            })
-                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button(role: .destructive) {
-                                    viewModel.delete(bookmark)
-                                } label: {
-                                    Label("删除", systemImage: "trash")
+                            if isSelecting {
+                                HStack(spacing: 10) {
+                                    Image(systemName: selectedIDs.contains(bookmark.id) ? "checkmark.circle.fill" : "circle")
+                                        .foregroundStyle(selectedIDs.contains(bookmark.id) ? Color.accentColor : .secondary)
+                                        .imageScale(.large)
+                                    BookmarkCardView(bookmark: bookmark,
+                                                     isActive: bookmark.id == bookmarkStore.lastUsedBookmarkID,
+                                                     action: {})
                                 }
+                                .contentShape(Rectangle())
+                                .onTapGesture {
+                                    toggleSelection(bookmark)
+                                }
+                            } else {
+                                BookmarkCardView(bookmark: bookmark,
+                                                 isActive: bookmark.id == bookmarkStore.lastUsedBookmarkID,
+                                                 action: {
+                                    viewModel.select(bookmark)
+                                })
+                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                    Button(role: .destructive) {
+                                        viewModel.delete(bookmark)
+                                    } label: {
+                                        Label("删除", systemImage: "trash")
+                                    }
 
-                                Button {
-                                    viewModel.edit(bookmark)
-                                } label: {
-                                    Label("编辑", systemImage: "pencil")
+                                    Button {
+                                        viewModel.edit(bookmark)
+                                    } label: {
+                                        Label("编辑", systemImage: "pencil")
+                                    }
+                                    .tint(.orange)
                                 }
-                                .tint(.orange)
                             }
                         }
                         .onMove { source, destination in
@@ -115,19 +149,63 @@ struct BookmarksScreen: View {
             }
         }
         .listStyle(.insetGrouped)
+        .environment(\.defaultMinListHeaderHeight, 12)
         .navigationTitle("收藏")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                EditButton()
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button(isSelecting ? "取消" : "多选") {
+                    withAnimation {
+                        isSelecting.toggle()
+                        selectedIDs.removeAll()
+                    }
+                }
             }
 
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button(action: viewModel.addBookmark) {
-                    Image(systemName: "plus.circle.fill")
+                if !isSelecting {
+                    EditButton()
                 }
-                .accessibilityLabel(Text("新增收藏"))
             }
+
+            ToolbarItem(placement: .navigationBarTrailing) {
+                if !isSelecting {
+                    Button(action: viewModel.addBookmark) {
+                        Image(systemName: "plus.circle.fill")
+                    }
+                    .accessibilityLabel(Text("新增收藏"))
+                }
+            }
+        }
+        .safeAreaInset(edge: .bottom) {
+            if isSelecting {
+                HStack {
+                    Button(selectedIDs.count == bookmarkStore.bookmarks.count ? "取消全选" : "全选") {
+                        if selectedIDs.count == bookmarkStore.bookmarks.count {
+                            selectedIDs.removeAll()
+                        } else {
+                            selectedIDs = Set(bookmarkStore.bookmarks.map(\.id))
+                        }
+                    }
+                    Spacer()
+                    Button(role: .destructive) {
+                        showDeleteConfirm = true
+                    } label: {
+                        Label("删除(\(selectedIDs.count))", systemImage: "trash")
+                    }
+                    .disabled(selectedIDs.isEmpty)
+                }
+                .padding()
+                .background(.bar)
+            }
+        }
+    }
+
+    private func toggleSelection(_ bookmark: Bookmark) {
+        if selectedIDs.contains(bookmark.id) {
+            selectedIDs.remove(bookmark.id)
+        } else {
+            selectedIDs.insert(bookmark.id)
         }
     }
 }
