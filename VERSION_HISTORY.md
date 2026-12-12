@@ -37,3 +37,21 @@
 - `releases/v1.0.1/Geranium-v1.0.1-source.zip`
 
 **构建信息**：仓库 commit `b2c390d`，GitHub Actions run `48950143207`（构建成功）。
+
+---
+
+## v1.0.2（2026-12-12）
+
+**改动**（按用户要求，定位核心源码 `LocSimManager` / `LocationSpoofingEngine` / `CoordTransform` / `LocSimPrivateHeaders` 全程未改）：
+1. 恢复多选编辑（EditButton）与分组内拖拽排序，顺序持久化。
+2. 修复“默认地图缩放”不生效：每次居中都采用设置里的默认缩放值。
+3. 收藏整行可点击触发模拟。
+4. 设置页新增“收藏备份”：导出/导入 JSON，导入按原顺序完整恢复（含地区分组）。
+5. 收藏行按截图紧凑显示：显示名称+备注、不显示坐标；标题“收藏”缩小并与“编辑”同一行；正在使用的行右侧显示“正在使用”文字+符号。
+6. 开始/停止模拟时地图自动居中到定位点，停止后仍保留定位点标记，不再出现“点消失、不知道定位在哪”。
+
+**归档文件**：
+- `releases/v1.0.2/Geranium-v1.0.2.tipa`（2.2 MB，版本 1.0.2 build 3）
+- `releases/v1.0.2/Geranium-v1.0.2-source.zip`
+
+**构建信息**：GitHub Actions run `48952516711`（第一次 `48952251870` 因 `URL` 不支持 `.sheet(item:)` 编译失败，已修复）。
