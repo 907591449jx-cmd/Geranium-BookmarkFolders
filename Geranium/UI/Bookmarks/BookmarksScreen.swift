@@ -96,53 +96,14 @@ struct BookmarksScreen: View {
                 .listRowBackground(Color.clear)
             } else {
                 ForEach(groupedBookmarks) { group in
-                    Section(header: Text(group.region.isEmpty ? "未分类" : group.region)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .textCase(nil)
-                        .padding(.vertical, -2)) {
-                        ForEach(group.items) { bookmark in
-                            if isSelecting {
-                                HStack(spacing: 10) {
-                                    Image(systemName: selectedIDs.contains(bookmark.id) ? "checkmark.circle.fill" : "circle")
-                                        .foregroundStyle(selectedIDs.contains(bookmark.id) ? Color.accentColor : .secondary)
-                                        .imageScale(.large)
-                                    BookmarkCardView(bookmark: bookmark,
-                                                     isActive: bookmark.id == bookmarkStore.lastUsedBookmarkID,
-                                                     action: {})
-                                }
-                                .contentShape(Rectangle())
-                                .onTapGesture {
-                                    toggleSelection(bookmark)
-                                }
-                            } else {
-                                BookmarkCardView(bookmark: bookmark,
-                                                 isActive: bookmark.id == bookmarkStore.lastUsedBookmarkID,
-                                                 action: {
-                                    viewModel.select(bookmark)
-                                })
-                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                    Button(role: .destructive) {
-                                        viewModel.delete(bookmark)
-                                    } label: {
-                                        Label("删除", systemImage: "trash")
-                                    }
-
-                                    Button {
-                                        viewModel.edit(bookmark)
-                                    } label: {
-                                        Label("编辑", systemImage: "pencil")
-                                    }
-                                    .tint(.orange)
-                                }
-                            }
-                        }
-                        .onMove { source, destination in
-                            viewModel.moveBookmarks(in: group.region, from: source, to: destination)
-                        }
-                        .onDelete { offsets in
-                            let ids = Set(group.items.enumerated().compactMap { offsets.contains($0.offset) ? $0.element.id : nil })
-                            viewModel.deleteBookmarks(withIDs: ids)
+                    if group.region.isEmpty {
+                        bookmarkRows(in: group)
+                    } else {
+                        Section(header: Text(group.region)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .textCase(nil)) {
+                            bookmarkRows(in: group)
                         }
                     }
                 }
@@ -155,10 +116,8 @@ struct BookmarksScreen: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 Button(isSelecting ? "取消" : "多选") {
-                    withAnimation {
-                        isSelecting.toggle()
-                        selectedIDs.removeAll()
-                    }
+                    isSelecting.toggle()
+                    selectedIDs.removeAll()
                 }
             }
 
@@ -177,7 +136,7 @@ struct BookmarksScreen: View {
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .overlay(alignment: .bottom) {
             if isSelecting {
                 HStack {
                     Button(selectedIDs.count == bookmarkStore.bookmarks.count ? "取消全选" : "全选") {
@@ -196,8 +155,55 @@ struct BookmarksScreen: View {
                     .disabled(selectedIDs.isEmpty)
                 }
                 .padding()
-                .background(.bar)
+                .background(.regularMaterial)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func bookmarkRows(in group: BookmarkGroup) -> some View {
+        ForEach(group.items) { bookmark in
+            if isSelecting {
+                HStack(spacing: 10) {
+                    Image(systemName: selectedIDs.contains(bookmark.id) ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(selectedIDs.contains(bookmark.id) ? Color.accentColor : .secondary)
+                        .imageScale(.large)
+                    BookmarkCardView(bookmark: bookmark,
+                                     isActive: bookmark.id == bookmarkStore.lastUsedBookmarkID,
+                                     action: {})
+                }
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    toggleSelection(bookmark)
+                }
+            } else {
+                BookmarkCardView(bookmark: bookmark,
+                                 isActive: bookmark.id == bookmarkStore.lastUsedBookmarkID,
+                                 action: {
+                    viewModel.select(bookmark)
+                })
+                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                    Button(role: .destructive) {
+                        viewModel.delete(bookmark)
+                    } label: {
+                        Label("删除", systemImage: "trash")
+                    }
+
+                    Button {
+                        viewModel.edit(bookmark)
+                    } label: {
+                        Label("编辑", systemImage: "pencil")
+                    }
+                    .tint(.orange)
+                }
+            }
+        }
+        .onMove { source, destination in
+            viewModel.moveBookmarks(in: group.region, from: source, to: destination)
+        }
+        .onDelete { offsets in
+            let ids = Set(group.items.enumerated().compactMap { offsets.contains($0.offset) ? $0.element.id : nil })
+            viewModel.deleteBookmarks(withIDs: ids)
         }
     }
 
