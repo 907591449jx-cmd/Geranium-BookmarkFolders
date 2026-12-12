@@ -7,6 +7,7 @@
 
 import Foundation
 import MapKit
+import CoreLocation
 import Combine
 import SwiftUI
 
@@ -178,6 +179,24 @@ final class MapViewModel: ObservableObject {
         bookmarkStore.markAsLastUsed(nil)
         if let coordinate = lastSpoofedPoint?.coordinate {
             centerMap(on: coordinate)
+        }
+        // 复现“重新进入 App”的效果：新建一个定位管理器并首次 startUpdatingLocation，
+        // 促使 locationd 尽快重新下发真实位置，避免停止后其他 App 长时间停留在假位置。
+        refreshRealLocationWithFreshManager()
+    }
+
+    private var refreshManager: CLLocationManager?
+
+    private func refreshRealLocationWithFreshManager() {
+        let manager = CLLocationManager()
+        refreshManager = manager
+        manager.requestAlwaysAuthorization()
+        manager.startUpdatingLocation()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+            manager.stopUpdatingLocation()
+            if self?.refreshManager === manager {
+                self?.refreshManager = nil
+            }
         }
     }
 
