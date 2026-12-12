@@ -169,8 +169,12 @@ private struct BookmarkExport {
     let filename: String
 }
 
-private struct BookmarkShareItem: UIActivityItemSource {
+private final class BookmarkShareItem: NSObject, UIActivityItemSource {
     let export: BookmarkExport
+
+    init(export: BookmarkExport) {
+        self.export = export
+    }
 
     func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any {
         export.data
