@@ -34,6 +34,6 @@ final class LocSimSettings: ObservableObject {
     }
 
     var mapSpanDegrees: Double {
-        max(0.01, min(defaultZoomLevel / 1000, 5))
+        max(0.00005, min(defaultZoomLevel / 111000, 5))
     }
 }
