@@ -103,6 +103,9 @@ struct BookmarksScreen: View {
                                 .tint(.orange)
                             }
                         }
+                        .onMove { source, destination in
+                            viewModel.moveBookmarks(in: group.region, from: source, to: destination)
+                        }
                         .onDelete { offsets in
                             let ids = Set(group.items.enumerated().compactMap { offsets.contains($0.offset) ? $0.element.id : nil })
                             viewModel.deleteBookmarks(withIDs: ids)
@@ -113,7 +116,12 @@ struct BookmarksScreen: View {
         }
         .listStyle(.insetGrouped)
         .navigationTitle("收藏")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                EditButton()
+            }
+
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button(action: viewModel.addBookmark) {
                     Image(systemName: "plus.circle.fill")
