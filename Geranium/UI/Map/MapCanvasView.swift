@@ -97,7 +97,7 @@ struct MapCanvasView: UIViewRepresentable {
                 let view = mapView.dequeueReusableAnnotationView(withIdentifier: identifier) ?? MKAnnotationView(annotation: annotation, reuseIdentifier: identifier)
                 view.annotation = annotation
                 view.image = Self.locationDotImage()
-                view.centerOffset = CGVector(dx: 0, dy: 0)
+                view.centerOffset = CGPoint(x: 0, y: 0)
                 view.canShowCallout = true
                 return view
             }
