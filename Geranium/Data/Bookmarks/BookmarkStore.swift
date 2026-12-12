@@ -72,11 +72,6 @@ final class BookmarkStore: ObservableObject {
         persist()
     }
 
-    func replaceBookmarks(_ newBookmarks: [Bookmark]) {
-        bookmarks = newBookmarks
-        persist()
-    }
-
     func exportBookmarksJSON() throws -> Data {
         let payload = ["bookmarks": bookmarks.map(\.dictionaryRepresentation)]
         return try JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys])
@@ -180,17 +175,6 @@ final class BookmarkStore: ObservableObject {
     }
 }
 
-enum BookmarkImportError: LocalizedError {
-    case invalidFormat
-
-    var errorDescription: String? {
-        switch self {
-        case .invalidFormat:
-            return "文件格式不正确，请选择本应用导出的收藏备份。"
-        }
-    }
-}
-
 private enum LegacyMikaImporter {
     private static let plistPath = "/var/mobile/Library/Preferences/com.mika.LocationSimulation.plist"
 
@@ -224,5 +208,16 @@ private enum LegacyMikaImporter {
             return Bookmark(name: name, coordinate: .init(latitude: lat, longitude: long))
         }
         return bookmarks
+    }
+}
+
+enum BookmarkImportError: LocalizedError {
+    case invalidFormat
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidFormat:
+            return "文件格式不正确，请选择本应用导出的收藏备份。"
+        }
     }
 }
