@@ -1,0 +1,49 @@
+name: Build TIPA for TrollStore
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ldid
+        run: brew install ldid
+
+      - name: Build Geranium.app
+        run: |
+          set -e
+          xcodebuild -project Geranium.xcodeproj \
+            -scheme Geranium \
+            -configuration Debug \
+            -derivedDataPath "$PWD/build/DerivedData" \
+            -destination 'generic/platform=iOS' \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package TIPA
+        run: |
+          set -e
+          APP="$PWD/build/DerivedData/Build/Products/Debug-iphoneos/Geranium.app"
+          TARGET="$PWD/build/Geranium.app"
+          rm -rf "$TARGET" "$PWD/Payload"
+          cp -r "$APP" "$TARGET"
+          codesign --remove "$TARGET" || true
+          rm -rf "$TARGET/_CodeSignature" "$TARGET/embedded.mobileprovision" || true
+          cp "$PWD/prebuilt/GeraniumRootHelper" "$TARGET/GeraniumRootHelper"
+          chmod +x "$TARGET/GeraniumRootHelper"
+          ldid -S"$PWD/entitlements.plist" "$TARGET/Geranium"
+          APPEX="$TARGET/PlugIns/Bookmark Location in Geranium.appex/Bookmark Location in Geranium"
+          if [ -f "$APPEX" ]; then
+            ldid -S"$PWD/Bookmark Location in Geranium/entitlements.plist" "$APPEX"
+          fi
+          mkdir -p "$PWD/Payload"
+          cp -r "$TARGET" "$PWD/Payload/Geranium.app"
+          zip -qry "$PWD/build/Geranium.tipa" Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Geranium-tipa
+          path: build/Geranium.tipa
