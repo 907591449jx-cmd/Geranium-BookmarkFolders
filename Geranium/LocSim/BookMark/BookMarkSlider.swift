@@ -58,14 +58,10 @@ struct BookMarkSlider: View {
                                     haptic: .success
                                 )
                             }) {
-                                VStack(alignment: .leading) {
-                                    Text("\(bookmark.name)")
-                                        .font(.headline)
-                                        .foregroundColor(.primary)
-                                    Text("Latitude: \(bookmark.lat) Longitude: \(bookmark.long)")
-                                        .font(.subheadline)
-                                        .foregroundColor(.gray)
-                                }
+                                Text(bookmark.name)
+                                    .font(.body)
+                                    .foregroundColor(.primary)
+                                    .lineLimit(1)
                             }
                             .contentShape(Rectangle())
                             .swipeActions(edge: .trailing) {
