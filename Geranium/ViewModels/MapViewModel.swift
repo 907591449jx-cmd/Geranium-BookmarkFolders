@@ -49,7 +49,14 @@ final class MapViewModel: ObservableObject {
     }
 
     var activeLocation: LocationPoint? {
-        engine.session.activePoint
+        guard let active = engine.session.activePoint else { return nil }
+        // 引擎里存的是 WGS-84（下发给手机用），但地图是 GCJ-02，
+        // 画标注前需转回地图坐标，否则“正在模拟”会和“已选择”错开几百米。
+        var display = active
+        let mapCoordinate = CoordTransform.wgs84ToGcj02(active.coordinate)
+        display.latitude = mapCoordinate.latitude
+        display.longitude = mapCoordinate.longitude
+        return display
     }
 
     private let engine: LocationSpoofingEngine
