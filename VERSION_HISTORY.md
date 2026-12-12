@@ -239,3 +239,22 @@
 - `releases/v1.0.14/Geranium-v1.0.14-source.zip`
 
 **构建信息**：GitHub Actions run `48965443519`（构建成功）。
+
+---
+
+## v1.1.0（2026-12-12）—— 简洁版重建
+
+**背景**：用户在 v1.0.x 上问题越改越多（尤其停止模拟后假位置残留），要求“用初始简洁版源码，只改缩放和收藏页 + 加导入导出，其他和初始版不变”。
+
+**做法**：从基线 commit `fc717d3`（对应最初简洁版）完整恢复源码，仅精确移植 3 项：
+1. **缩放**：设置 slider 10~2000 米（步进 10）；度数换算 `米/111000`；`centerMap` 用设置缩放值。
+2. **收藏页**：当前样式——整行点击、名称+备注（无坐标）、正在使用文字+图标、inline 标题、多选（左上角）、分组内拖拽排序、未分类不显示标题。
+3. **导入导出**：设置页导出为 `定位记录_YYMMDD.json`（Data 分享，无 tmp 文件夹），导入按原顺序恢复（含地区分组）。
+
+**保持初始基线不变**：定位核心（LocSimManager/CoordTransform/LocationSpoofingEngine/LocSimPrivateHeaders）、地图页（MapScreen/MapCanvasView）、停止/开始模拟逻辑——全部与 `fc717d3` 逐字节一致。因此没有悬浮定位按钮、没有延迟补停、没有最近定位/已选择标记等后续改动。点击收藏模拟强制开启（v1.0.1 的修复保留，属收藏页行为）。
+
+**归档文件**：
+- `releases/v1.1.0/Geranium-v1.1.0.tipa` 2.2 MB，版本 1.1.0 build 1
+- `releases/v1.1.0/Geranium-v1.1.0-source.zip`
+
+**构建信息**：GitHub Actions run `48966518703`（构建成功）。
