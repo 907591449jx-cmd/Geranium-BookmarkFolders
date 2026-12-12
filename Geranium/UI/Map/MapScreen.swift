@@ -134,9 +134,9 @@ private struct MapControlPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(viewModel.selectedLocation?.label ?? "当前预览")
+                Text(viewModel.previewPoint?.label ?? viewModel.selectedLocation?.label ?? "当前预览")
                     .font(.headline)
-                if let coordinate = viewModel.selectedLocation?.coordinateDescription {
+                if let coordinate = viewModel.previewPoint?.coordinateDescription ?? viewModel.selectedLocation?.coordinateDescription {
                     Text(coordinate)
                         .font(.caption)
                         .foregroundStyle(.secondary)
