@@ -58,7 +58,7 @@ struct SettingsScreen: View {
                 VStack(alignment: .leading) {
                     Text("默认地图缩放（米）")
                         .font(.subheadline)
-                    Slider(value: binding(\.defaultZoomLevel), in: 200...2000, step: 50)
+                    Slider(value: binding(\.defaultZoomLevel), in: 10...2000, step: 10)
                     Text(String(format: "%.0f 米", viewModel.settings.defaultZoomLevel))
                         .foregroundStyle(.secondary)
                         .font(.caption)
