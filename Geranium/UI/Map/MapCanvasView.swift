@@ -13,7 +13,6 @@ struct MapCanvasView: UIViewRepresentable {
     @Binding var region: MKCoordinateRegion
     var selectedCoordinate: CLLocationCoordinate2D?
     var activeCoordinate: CLLocationCoordinate2D?
-    var lastSpoofedCoordinate: CLLocationCoordinate2D?
     var onTap: (CLLocationCoordinate2D) -> Void
     var onRegionChange: (CLLocationCoordinate2D) -> Void
 
@@ -27,7 +26,7 @@ struct MapCanvasView: UIViewRepresentable {
         let tapRecognizer = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handleTap(_:)))
         mapView.addGestureRecognizer(tapRecognizer)
         context.coordinator.mapView = mapView
-        context.coordinator.syncAnnotations(selected: selectedCoordinate, active: activeCoordinate, lastSpoofed: lastSpoofedCoordinate)
+        context.coordinator.syncAnnotations(selected: selectedCoordinate, active: activeCoordinate)
         return mapView
     }
 
@@ -35,7 +34,7 @@ struct MapCanvasView: UIViewRepresentable {
         if !context.coordinator.isUserInteracting {
             uiView.setRegion(region, animated: true)
         }
-        context.coordinator.syncAnnotations(selected: selectedCoordinate, active: activeCoordinate, lastSpoofed: lastSpoofedCoordinate)
+        context.coordinator.syncAnnotations(selected: selectedCoordinate, active: activeCoordinate)
     }
 
     func makeCoordinator() -> Coordinator {
@@ -51,7 +50,7 @@ struct MapCanvasView: UIViewRepresentable {
             self.parent = parent
         }
 
-        func syncAnnotations(selected: CLLocationCoordinate2D?, active: CLLocationCoordinate2D?, lastSpoofed: CLLocationCoordinate2D?) {
+        func syncAnnotations(selected: CLLocationCoordinate2D?, active: CLLocationCoordinate2D?) {
             guard let mapView else { return }
             mapView.removeAnnotations(mapView.annotations.filter { !($0 is MKUserLocation) })
 
@@ -59,11 +58,6 @@ struct MapCanvasView: UIViewRepresentable {
                 let annotation = MKPointAnnotation()
                 annotation.title = "正在模拟"
                 annotation.coordinate = active
-                mapView.addAnnotation(annotation)
-            } else if let lastSpoofed {
-                let annotation = MKPointAnnotation()
-                annotation.title = "最近定位"
-                annotation.coordinate = lastSpoofed
                 mapView.addAnnotation(annotation)
             }
 
@@ -104,8 +98,6 @@ struct MapCanvasView: UIViewRepresentable {
             annotationView?.glyphImage = UIImage(systemName: "mappin")
             if annotation.title??.contains("正在模拟") == true {
                 annotationView?.markerTintColor = UIColor.systemGreen
-            } else if annotation.title??.contains("最近定位") == true {
-                annotationView?.markerTintColor = UIColor.systemOrange
             } else {
                 annotationView?.markerTintColor = UIColor.systemBlue
             }
