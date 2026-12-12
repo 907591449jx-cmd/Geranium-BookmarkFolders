@@ -154,8 +154,15 @@ final class MapViewModel: ObservableObject {
     }
 
     func stopSpoofing() {
+        let lastCoordinate = engine.session.activePoint?.coordinate ?? selectedLocation?.coordinate
         engine.stopSpoofing()
         bookmarkStore.markAsLastUsed(nil)
+        if let coordinate = lastCoordinate {
+            selectedLocation = LocationPoint(coordinate: coordinate,
+                                             label: selectedLocation?.label ?? "定位点",
+                                             note: selectedLocation?.note)
+            centerMap(on: coordinate)
+        }
     }
 
     func performSearch() {
@@ -207,6 +214,7 @@ final class MapViewModel: ObservableObject {
     }
 
     private func startSpoofing(point: LocationPoint, bookmark: Bookmark?) {
+        centerMap(on: point.coordinate)
         engine.startSpoofing(point: point)
         if let bookmark {
             bookmarkStore.markAsLastUsed(bookmark)
