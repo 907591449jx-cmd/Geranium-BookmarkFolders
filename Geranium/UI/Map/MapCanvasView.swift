@@ -13,6 +13,7 @@ struct MapCanvasView: UIViewRepresentable {
     @Binding var region: MKCoordinateRegion
     var selectedCoordinate: CLLocationCoordinate2D?
     var activeCoordinate: CLLocationCoordinate2D?
+    var realLocationCoordinate: CLLocationCoordinate2D?
     var onTap: (CLLocationCoordinate2D) -> Void
     var onRegionChange: (CLLocationCoordinate2D) -> Void
 
@@ -26,7 +27,7 @@ struct MapCanvasView: UIViewRepresentable {
         let tapRecognizer = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handleTap(_:)))
         mapView.addGestureRecognizer(tapRecognizer)
         context.coordinator.mapView = mapView
-        context.coordinator.syncAnnotations(selected: selectedCoordinate, active: activeCoordinate)
+        context.coordinator.syncAnnotations(selected: selectedCoordinate, active: activeCoordinate, real: realLocationCoordinate)
         return mapView
     }
 
@@ -34,7 +35,7 @@ struct MapCanvasView: UIViewRepresentable {
         if !context.coordinator.isUserInteracting {
             uiView.setRegion(region, animated: true)
         }
-        context.coordinator.syncAnnotations(selected: selectedCoordinate, active: activeCoordinate)
+        context.coordinator.syncAnnotations(selected: selectedCoordinate, active: activeCoordinate, real: realLocationCoordinate)
     }
 
     func makeCoordinator() -> Coordinator {
@@ -50,7 +51,7 @@ struct MapCanvasView: UIViewRepresentable {
             self.parent = parent
         }
 
-        func syncAnnotations(selected: CLLocationCoordinate2D?, active: CLLocationCoordinate2D?) {
+        func syncAnnotations(selected: CLLocationCoordinate2D?, active: CLLocationCoordinate2D?, real: CLLocationCoordinate2D?) {
             guard let mapView else { return }
             mapView.removeAnnotations(mapView.annotations.filter { !($0 is MKUserLocation) })
 
@@ -58,6 +59,14 @@ struct MapCanvasView: UIViewRepresentable {
                 let annotation = MKPointAnnotation()
                 annotation.title = "已选择"
                 annotation.coordinate = selected
+                mapView.addAnnotation(annotation)
+            }
+
+            // 非模拟时画真实位置圆点；模拟时不画（系统蓝点已被模拟位置替换）。
+            if active == nil, let real {
+                let annotation = MKPointAnnotation()
+                annotation.title = "真实位置"
+                annotation.coordinate = real
                 mapView.addAnnotation(annotation)
             }
 
@@ -91,9 +100,10 @@ struct MapCanvasView: UIViewRepresentable {
         func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
             guard !(annotation is MKUserLocation) else { return nil }
 
-            // “正在模拟”渲染成系统定位圆点样式：蓝色实心圆 + 半透明光晕外圈。
-            if annotation.title??.contains("正在模拟") == true {
-                let identifier = "SimLocationDot"
+            // “正在模拟”和“真实位置”都渲染成系统定位圆点样式，二者互斥出现。
+            let isDot = annotation.title??.contains("正在模拟") == true || annotation.title??.contains("真实位置") == true
+            if isDot {
+                let identifier = "LocationDot"
                 let view = mapView.dequeueReusableAnnotationView(withIdentifier: identifier) ?? MKAnnotationView(annotation: annotation, reuseIdentifier: identifier)
                 view.annotation = annotation
                 view.image = Self.locationDotImage()
