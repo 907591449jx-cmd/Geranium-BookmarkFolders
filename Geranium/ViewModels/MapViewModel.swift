@@ -48,6 +48,10 @@ final class MapViewModel: ObservableObject {
         return selectedLocation == nil
     }
 
+    var isSimulating: Bool {
+        engine.session.isActive
+    }
+
     var activeLocation: LocationPoint? {
         guard let active = engine.session.activePoint else { return nil }
         // 引擎里存的是 WGS-84（下发给手机用），但地图是 GCJ-02，
@@ -103,6 +107,13 @@ final class MapViewModel: ObservableObject {
 
     func requestLocationPermission() {
         locationAuthorizer.requestAuthorisation(always: true)
+    }
+
+    func recenterToRealLocation() {
+        guard !engine.session.isActive else { return }
+        guard let wgs = locationAuthorizer.currentLocation?.coordinate else { return }
+        let mapCoordinate = CoordTransform.wgs84ToGcj02(wgs)
+        centerMap(on: mapCoordinate)
     }
 
     func handleMapTap(_ coordinate: CLLocationCoordinate2D) {
