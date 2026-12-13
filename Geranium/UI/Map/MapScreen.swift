@@ -52,7 +52,9 @@ struct MapScreen: View {
                     .padding()
             }
 
-            FloatingAddButton(action: viewModel.openBookmarkCreator)
+            FloatingControls(addAction: viewModel.openBookmarkCreator,
+                             locateAction: viewModel.recenterToRealLocation,
+                             simulateActive: viewModel.isSimulating)
         }
         .alert(isPresented: $viewModel.showErrorAlert) {
             Alert(title: Text(""),
@@ -166,21 +168,46 @@ private struct MapControlPanel: View {
     }
 }
 
-private struct FloatingAddButton: View {
-    var action: () -> Void
+private struct FloatingControls: View {
+    var addAction: () -> Void
+    var locateAction: () -> Void
+    var simulateActive: Bool
 
     var body: some View {
         VStack {
             Spacer()
             HStack {
                 Spacer()
-                Button(action: action) {
-                    Image(systemName: "plus")
-                        .font(.title2)
-                        .foregroundColor(.white)
-                        .padding(18)
-                        .background(Color.accentColor, in: Circle())
-                        .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
+                VStack(spacing: 14) {
+                    Button(action: locateAction) {
+                        ZStack {
+                            Circle()
+                                .fill(Color.accentColor.opacity(0.18))
+                                .frame(width: 44, height: 44)
+                            Circle()
+                                .stroke(Color.accentColor, lineWidth: 2.5)
+                                .frame(width: 26, height: 26)
+                            Circle()
+                                .fill(Color.accentColor)
+                                .frame(width: 11, height: 11)
+                        }
+                        .frame(width: 52, height: 52)
+                        .background(.ultraThinMaterial, in: Circle())
+                        .overlay {
+                            Circle().strokeBorder(Color.accentColor.opacity(0.4), lineWidth: 1)
+                        }
+                    }
+                    .accessibilityLabel(Text("回到真实位置"))
+                    .opacity(simulateActive ? 0.45 : 1)
+
+                    Button(action: addAction) {
+                        Image(systemName: "plus")
+                            .font(.title2)
+                            .foregroundColor(.white)
+                            .padding(18)
+                            .background(Color.accentColor, in: Circle())
+                            .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
+                    }
                 }
                 .padding(.trailing, 24)
                 .padding(.bottom, 120)
