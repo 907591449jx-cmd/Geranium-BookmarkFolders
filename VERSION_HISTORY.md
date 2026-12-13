@@ -290,3 +290,21 @@
 - `releases/v1.1.2/Geranium-v1.1.2-source.zip`
 
 **构建信息**：GitHub Actions run `48969061505`（构建成功；首次 `48968796932` 因 `centerOffset` 类型应为 CGPoint 编译失败，已修复）。
+
+---
+
+## v1.1.3（2026-12-13）—— 新增回真实位置悬浮按钮
+
+**需求**（用户要求纯新增、不影响既有功能）：地图页加一个悬浮按钮，点击把地图视野快速切回设备真实位置；未选点/已选点未模拟时都回真实位置（保留选点、不开始模拟），模拟中不触发，停止后可回真实位置。
+
+**图案**：用户从 4 个方案中选 D「双环定位」——空心圆环 + 中心实心圆 + 半透明光晕，风格与模拟圆点一致。
+
+**实现**（纯新增，定位核心与既有逻辑均未改）：
+1. `MapViewModel` 新增只读 `isSimulating` 和 `recenterToRealLocation()`：模拟中直接 return；否则取 `locationAuthorizer.currentLocation`，经 `CoordTransform.wgs84ToGcj02` 转地图坐标后 `centerMap`。不动 `selectedLocation`、不动开始/停止逻辑。
+2. `MapScreen` 把 `FloatingAddButton` 改为 `FloatingControls`，在 + 号上方加定位悬浮球（D 图案）；模拟中图标变淡但点击无效（ViewModel 内 return，防误触）。
+
+**归档文件**：
+- `releases/v1.1.3/Geranium-v1.1.3.tipa` 2.3 MB，版本 1.1.3 build 4
+- `releases/v1.1.3/Geranium-v1.1.3-source.zip`
+
+**构建信息**：GitHub Actions run `49082668676`（构建成功）。
