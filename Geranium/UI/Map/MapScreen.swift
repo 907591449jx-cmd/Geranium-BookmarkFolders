@@ -21,6 +21,7 @@ struct MapScreen: View {
             MapCanvasView(region: $viewModel.mapRegion,
                           selectedCoordinate: viewModel.selectedLocation?.coordinate,
                           activeCoordinate: viewModel.activeLocation?.coordinate,
+                          realLocationCoordinate: viewModel.realLocationCoordinate,
                           onTap: { coordinate in
                               dismissKeyboard()
                               viewModel.handleMapTap(coordinate)
