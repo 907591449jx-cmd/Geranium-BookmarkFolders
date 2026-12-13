@@ -308,3 +308,20 @@
 - `releases/v1.1.3/Geranium-v1.1.3-source.zip`
 
 **构建信息**：GitHub Actions run `49082668676`（构建成功）。
+
+---
+
+## v1.1.4（2026-12-13）—— 真实位置圆点常驻 + 回中修复
+
+**问题**：停止模拟前后地图上没有真实位置圆点（系统蓝点 `showsUserLocation` 在该设备上从未正常显示），只有模拟时的蓝点；悬浮按钮因此回不到真实位置。
+
+**方案**（用户选 C，铁律“先分析再改、用户确认”；定位核心与既有逻辑均未改）：
+1. 不依赖系统蓝点，App 自绘真实位置圆点。`MapViewModel` 新增 `realLocationCoordinate`，在 `currentLocation` 订阅中同步（仅非模拟时更新，经 `wgs84ToGcj02` 转换），避免模拟时被污染。
+2. `MapCanvasView` 非模拟时画“真实位置”圆点（复用蓝色定位圆点样式），模拟时不画（与“正在模拟”圆点互斥）。
+3. `recenterToRealLocation()` 改为用 `realLocationCoordinate` 回中并触发一次定位刷新（`requestLocationPermission`）。
+
+**归档文件**：
+- `releases/v1.1.4/Geranium-v1.1.4.tipa` 2.3 MB，版本 1.1.4 build 5
+- `releases/v1.1.4/Geranium-v1.1.4-source.zip`
+
+**构建信息**：GitHub Actions run `49083861363`（构建成功）。
