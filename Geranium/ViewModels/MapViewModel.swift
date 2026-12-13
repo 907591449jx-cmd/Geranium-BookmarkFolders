@@ -7,12 +7,14 @@
 
 import Foundation
 import MapKit
+import CoreLocation
 import Combine
 import SwiftUI
 
 @MainActor
 final class MapViewModel: ObservableObject {
     @Published var selectedLocation: LocationPoint?
+    @Published var realLocationCoordinate: CLLocationCoordinate2D?
     @Published var mapRegion: MKCoordinateRegion
     @Published var editorMode: BookmarkEditorMode?
     @Published var errorMessage: String?
@@ -97,6 +99,9 @@ final class MapViewModel: ObservableObject {
             .receive(on: RunLoop.main)
             .sink { [weak self] location in
                 guard let self else { return }
+                if !self.engine.session.isActive {
+                    self.realLocationCoordinate = CoordTransform.wgs84ToGcj02(location.coordinate)
+                }
                 if !hasCenteredOnUser {
                     hasCenteredOnUser = true
                     centerMap(on: location.coordinate)
@@ -111,9 +116,10 @@ final class MapViewModel: ObservableObject {
 
     func recenterToRealLocation() {
         guard !engine.session.isActive else { return }
-        guard let wgs = locationAuthorizer.currentLocation?.coordinate else { return }
-        let mapCoordinate = CoordTransform.wgs84ToGcj02(wgs)
-        centerMap(on: mapCoordinate)
+        if let coordinate = realLocationCoordinate {
+            centerMap(on: coordinate)
+        }
+        requestLocationPermission()
     }
 
     func handleMapTap(_ coordinate: CLLocationCoordinate2D) {
