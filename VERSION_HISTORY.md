@@ -341,3 +341,19 @@
 - `releases/v1.1.5/Geranium-v1.1.5-source.zip`
 
 **构建信息**：GitHub Actions run `49690708689`（构建成功）。
+
+---
+
+## v1.1.6（2026-12-16）—— 修复 v1.1.5 导出仍 0 字节
+
+**问题**：v1.1.5 装最新版后导出仍是 `JSON.json` 0 字节。
+
+**排查**：先核对二进制——v1.1.5 的 `Geranium.debug.dylib` 确含 `GeraniumExport`、无旧 `UIActivityItemSource` 代码，确认修复已进包（推翻“装了旧包”的猜测）。真正根因：`.sheet` 的 `onDismiss` 里 `removeItem` 删除源文件太早——iOS「存储到文件」是异步复制，面板 dismiss 时系统可能还在读文件，源文件被删导致存出 0 字节、文件名回退成默认“JSON”。
+
+**修复**（定位核心未改）：删除 `onDismiss` 清理闭包。临时文件改由 `exportBookmarks()` 每次导出时清空 GeraniumExport 目录来回收，不再依赖 dismiss 时机。其余（文件 URL 分享、文件名、内容格式）不变。
+
+**归档文件**：
+- `releases/v1.1.6/Geranium-v1.1.6.tipa` 2.3 MB，版本 1.1.6 build 7
+- `releases/v1.1.6/Geranium-v1.1.6-source.zip`
+
+**构建信息**：GitHub Actions run `49692317452`（构建成功）。
