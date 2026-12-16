@@ -325,3 +325,19 @@
 - `releases/v1.1.4/Geranium-v1.1.4-source.zip`
 
 **构建信息**：GitHub Actions run `49083861363`（构建成功）。
+
+---
+
+## v1.1.5（2026-12-16）—— 修复导出 0 字节
+
+**问题**：导出得到的 json 文件为 0 字节，无数据。文件名正常（`定位记录_261216.json`）。
+
+**原因**：导出用 `UIActivityItemSource` 返回纯 Data，iOS「存储到文件」活动只按 `filenameForActivityType` 建空文件，不写入 Data 内容。
+
+**方案**（用户选 A；按铁律2先分析后经用户确认；定位核心未改）：改回分享真实文件 URL。导出时把 json 写入 `tmp/GeraniumExport/` 专用子目录（先清空旧文件），分享该文件 URL；分享面板关闭后删除。文件名与内容不变。
+
+**归档文件**：
+- `releases/v1.1.5/Geranium-v1.1.5.tipa` 2.3 MB，版本 1.1.5 build 6
+- `releases/v1.1.5/Geranium-v1.1.5-source.zip`
+
+**构建信息**：GitHub Actions run `49690708689`（构建成功）。
