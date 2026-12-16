@@ -389,3 +389,19 @@
 - `releases/v1.1.8/Geranium-v1.1.8-source.zip`
 
 **构建信息**：GitHub Actions run `49698660447`（构建成功）。
+
+---
+
+## v1.1.9（2026-12-16）—— 修复收藏多选删除无响应
+
+**问题**：收藏页多选后点底部"删除(N)"无响应。
+
+**根因**：删除确认用 `.alert($showDeleteConfirm)`，而该视图同一层级已挂了导入 confirmationDialog + 导入结果 alert + 删除 alert 三个弹窗修饰符，在导航栈外层时互相冲突，删除弹窗被吞。多选是 v1.0.2 移植时新增（基线无多选），故此 bug 一直未暴露。经比对当前收藏页代码与用户标记"好用"的 v1.1.2 完全一致，确认非新建改动引入。
+
+**修复**（用户选 A；定位核心未改）：去掉删除确认弹窗与 `showDeleteConfirm` 状态；底部"删除(N)"按钮直接执行 `deleteBookmarks(withIDs:)` + 清空选择 + 退出多选。保留 swipe 删除和导入那两个弹窗。
+
+**归档文件**：
+- `releases/v1.1.9/Geranium-v1.1.9.tipa` 2.3 MB，版本 1.1.9 build 10
+- `releases/v1.1.9/Geranium-v1.1.9-source.zip`
+
+**构建信息**：GitHub Actions run `49700984544`（构建成功）。
