@@ -38,7 +38,7 @@ struct SettingsScreen: View {
             }
         }
         .sheet(isPresented: $showShareSheet) {
-            BookmarkShareSheet(fileURL: sharedFileURL ?? FileManager.default.temporaryDirectory)
+            BookmarkShareSheet(fileURL: sharedFileURL ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0])
         }
         .alert("导入结果", isPresented: Binding(
             get: { importMessage != nil },
@@ -110,7 +110,8 @@ struct SettingsScreen: View {
             formatter.locale = Locale(identifier: "en_US_POSIX")
             formatter.dateFormat = "yyMMdd"
             let filename = "定位记录_\(formatter.string(from: Date())).json"
-            let exportDir = FileManager.default.temporaryDirectory.appendingPathComponent("GeraniumExport", isDirectory: true)
+            let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            let exportDir = documents.appendingPathComponent("GeraniumExport", isDirectory: true)
             try FileManager.default.createDirectory(at: exportDir, withIntermediateDirectories: true, attributes: nil)
             for existing in try FileManager.default.contentsOfDirectory(at: exportDir, includingPropertiesForKeys: nil) {
                 try? FileManager.default.removeItem(at: existing)
