@@ -357,3 +357,19 @@
 - `releases/v1.1.6/Geranium-v1.1.6-source.zip`
 
 **构建信息**：GitHub Actions run `49692317452`（构建成功）。
+
+---
+
+## v1.1.7（2026-12-16）—— 修复导出显示 tmp 文件夹
+
+**问题**：v1.1.6 导出时"存储到文件"面板显示的是 tmp 文件夹，不是 json 文件。
+
+**原因**：导出文件写在 `tmp/GeraniumExport/`，iOS 对 tmp 目录下的分享文件，保存面板会展示成文件夹而非直接给出文件。
+
+**修复**（定位核心未改）：把导出写入路径从 `temporaryDirectory` 改为 `documentDirectory/GeraniumExport/`（"文件"App 可见的真实文档区），分享该文件 URL。文件名、内容、清空回收逻辑不变；不做提前删除。
+
+**归档文件**：
+- `releases/v1.1.7/Geranium-v1.1.7.tipa` 2.3 MB，版本 1.1.7 build 8
+- `releases/v1.1.7/Geranium-v1.1.7-source.zip`
+
+**构建信息**：GitHub Actions run `49696579974`（构建成功）。
