@@ -373,3 +373,19 @@
 - `releases/v1.1.7/Geranium-v1.1.7-source.zip`
 
 **构建信息**：GitHub Actions run `49696579974`（构建成功）。
+
+---
+
+## v1.1.8（2026-12-16）—— 修复导出分享项状态时机
+
+**问题**：v1.1.7 导出仍不对（显示文件夹/文件名错）。
+
+**根因**：sheet 用 `isPresented` + 独立 `sharedFileURL` 状态，且有兜底 `?? Documents目录`。SwiftUI 状态更新与 sheet content 闭包捕获存在时机差，若渲染时 URL 仍为 nil，就分享成 Documents 目录（文件夹）。
+
+**修复**（定位核心未改）：改用 `ExportFile: Identifiable` 结构 + `.sheet(item: $exportFile)`，呈现与 URL 原子绑定，去掉目录兜底；删除临时文件放到 `UIActivityViewController.completionWithItemsHandler`（分享完成后），不在 onDismiss。写入路径仍 Documents。文件名、内容格式不变。
+
+**归档文件**：
+- `releases/v1.1.8/Geranium-v1.1.8.tipa` 2.3 MB，版本 1.1.8 build 9
+- `releases/v1.1.8/Geranium-v1.1.8-source.zip`
+
+**构建信息**：GitHub Actions run `49698660447`（构建成功）。
