@@ -37,12 +37,7 @@ struct SettingsScreen: View {
                 importBookmarks(from: url)
             }
         }
-        .sheet(isPresented: $showShareSheet, onDismiss: {
-            if let url = sharedFileURL {
-                try? FileManager.default.removeItem(at: url)
-                sharedFileURL = nil
-            }
-        }) {
+        .sheet(isPresented: $showShareSheet) {
             BookmarkShareSheet(fileURL: sharedFileURL ?? FileManager.default.temporaryDirectory)
         }
         .alert("导入结果", isPresented: Binding(
