@@ -14,8 +14,7 @@ struct SettingsScreen: View {
     @EnvironmentObject private var bookmarkStore: BookmarkStore
 
     @State private var showDocumentPicker = false
-    @State private var showShareSheet = false
-    @State private var sharedFileURL: URL?
+    @State private var exportFile: ExportFile?
     @State private var importMessage: String?
 
     var body: some View {
@@ -37,8 +36,8 @@ struct SettingsScreen: View {
                 importBookmarks(from: url)
             }
         }
-        .sheet(isPresented: $showShareSheet) {
-            BookmarkShareSheet(fileURL: sharedFileURL ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0])
+        .sheet(item: $exportFile) { item in
+            BookmarkShareSheet(fileURL: item.url)
         }
         .alert("导入结果", isPresented: Binding(
             get: { importMessage != nil },
@@ -118,8 +117,7 @@ struct SettingsScreen: View {
             }
             let url = exportDir.appendingPathComponent(filename)
             try data.write(to: url)
-            sharedFileURL = url
-            showShareSheet = true
+            exportFile = ExportFile(url: url)
         } catch {
             importMessage = "导出失败：\(error.localizedDescription)"
         }
@@ -172,11 +170,20 @@ private struct BookmarkFilePicker: UIViewControllerRepresentable {
     }
 }
 
+private struct ExportFile: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
 private struct BookmarkShareSheet: UIViewControllerRepresentable {
     let fileURL: URL
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: [fileURL], applicationActivities: nil)
+        let controller = UIActivityViewController(activityItems: [fileURL], applicationActivities: nil)
+        controller.completionWithItemsHandler = { _, _, _, _ in
+            try? FileManager.default.removeItem(at: fileURL)
+        }
+        return controller
     }
 
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
