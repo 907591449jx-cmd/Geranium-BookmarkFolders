@@ -61,22 +61,10 @@ struct BookmarksScreen: View {
                   message: Text(viewModel.importResultMessage ?? ""),
                   dismissButton: .default(Text("确定")))
         }
-        .alert("删除收藏", isPresented: $showDeleteConfirm) {
-            Button("取消", role: .cancel) {}
-            Button("删除 \(selectedIDs.count) 条", role: .destructive) {
-                viewModel.deleteBookmarks(withIDs: selectedIDs)
-                selectedIDs.removeAll()
-                isSelecting = false
-            }
-        } message: {
-            Text("确定删除选中的 \(selectedIDs.count) 条收藏吗？")
-        }
         .onAppear {
             viewModel.evaluateLegacyState()
         }
     }
-
-    @State private var showDeleteConfirm = false
 
     private var bookmarksList: some View {
         List {
@@ -148,7 +136,9 @@ struct BookmarksScreen: View {
                     }
                     Spacer()
                     Button(role: .destructive) {
-                        showDeleteConfirm = true
+                        viewModel.deleteBookmarks(withIDs: selectedIDs)
+                        selectedIDs.removeAll()
+                        isSelecting = false
                     } label: {
                         Label("删除(\(selectedIDs.count))", systemImage: "trash")
                     }
